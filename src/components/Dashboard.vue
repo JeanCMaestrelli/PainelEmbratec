@@ -196,7 +196,7 @@
                       </div>
                       <div class="filial-card-meta">
                         <v-chip small class="last-attempt" outlined>
-                          Data Execucao: {{ filial.DATAEXEC || filial.dataExec }}
+                          Data Execucao: {{ formatDateForDisplay(filial.DATAEXEC || filial.dataExec || filial.DataExec) || (filial.DATAEXEC || filial.dataExec || filial.DataExec) }}
                         </v-chip>
                       </div>
                     </v-card-subtitle>
@@ -230,7 +230,7 @@
       </v-col>
     </v-footer>
 
-    <v-dialog v-model="dialog" max-width="720">
+    <v-dialog v-model="dialog" max-width="920">
       <v-card class="details-card" elevation="12">
         <v-card-title class="details-title">
           <div>
@@ -254,7 +254,29 @@
             dense
             outlined
             hide-details
-          />
+          >
+            <template #item="{ props, item }">
+              <v-list-item v-bind="props">
+                <template #append>
+                  <v-icon v-if="((item && item.raw) ? item.raw.hasError : item && item.hasError)" size="18" color="warning">mdi-bug</v-icon>
+                </template>
+              </v-list-item>
+            </template>
+
+            <template #selection="{ item }">
+              <div class="modal-date-selection">
+                <span>{{ ((item && item.raw) ? item.raw.label : item && item.label) || "" }}</span>
+                <v-icon
+                  v-if="((item && item.raw) ? item.raw.hasError : item && item.hasError)"
+                  size="16"
+                  color="warning"
+                  class="ml-1"
+                >
+                  mdi-bug
+                </v-icon>
+              </div>
+            </template>
+          </v-select>
 
           <div class="details-grid">
             <div class="full-span">
@@ -292,16 +314,14 @@
             </div>
           </div>
         </v-card-text>
-        <v-card-actions class="details-actions">
-          <v-spacer />
-          <v-btn color="primary" text @click="dialog = false">Fechar</v-btn>
-        </v-card-actions>
       </v-card>
     </v-dialog>
   </v-container>
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "Dashboard",
   data() {
@@ -327,23 +347,23 @@ export default {
       const grouped = new Map();
 
       this.filiais.forEach((f) => {
-        const itemIso = this.toIsoDateString(this.parseDateInput(f.DATAEXEC));
+        const itemIso = this.toIsoDateString(this.parseDateInput(f.DATAEXEC || f.dataExec || f.DataExec));
         if (itemIso !== this.diaSelecionado) return;
 
-        const codFilial = f.codFilial || f.CODFILIAL;
-        const executionDate = f.DATAEXEC || f.dataExec;
+        const codFilial = f.codFilial || f.CODFILIAL || f.CodFilial;
+        const executionDate = f.DATAEXEC || f.dataExec || f.DataExec;
         const key = `${itemIso}-${codFilial}`;
 
         if (!grouped.has(key)) {
           grouped.set(key, {
             ...f,
             codFilial,
-            dataExec: f.dataExec || f.DATAEXEC,
-            dataParam: f.dataParam || f.DATAPARAM,
+            dataExec: f.dataExec || f.DATAEXEC || f.DataExec,
+            dataParam: f.dataParam || f.DATAPARAM || f.DataParam,
             registros: [],
             integrationDaysCount: 0,
             errorsCount: 0,
-            status: "nao_integrado",
+            status: f.status || f.Status || "nao_integrado",
             DATAEXEC: executionDate,
           });
         }
@@ -360,7 +380,7 @@ export default {
         const integratedDays = new Set(
           group.registros
             .filter((item) => item.status !== "nao_integrado")
-            .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAPARAM || item.dataParam)))
+            .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAPARAM || item.dataParam || item.DataParam)))
             .filter((iso) => iso)
         );
 
@@ -378,10 +398,13 @@ export default {
 
       if (this.searchQuery && this.searchQuery.trim() !== "") {
         const q = this.searchQuery.trim().toLowerCase();
-        list = list.filter((f) => f.nomeFilial.toLowerCase().includes(q));
+        list = list.filter((f) => {
+          const nome = String(f.nomeFilial || f.NomeFilial || "").toLowerCase();
+          return nome.includes(q);
+        });
       }
 
-      return list.sort((a, b) => a.nomeFilial.localeCompare(b.nomeFilial));
+      return list.sort((a, b) => String(a.nomeFilial || "").localeCompare(String(b.nomeFilial || "")));
     },
 
     displayDataInicial() {
@@ -403,7 +426,7 @@ export default {
       const availableDates = Array.from(
         new Set(
           this.filiais
-            .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAEXEC)))
+            .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAEXEC || item.dataExec || item.DataExec)))
             .filter((iso) => iso)
         )
       ).sort();
@@ -420,7 +443,7 @@ export default {
 
       const uniqueDates = new Set(
         this.filiais
-          .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAEXEC)))
+          .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAEXEC || item.dataExec || item.DataExec)))
           .filter((iso) => iso && (!isRange || (iso >= startIso && iso <= endIso)))
       );
 
@@ -445,18 +468,31 @@ export default {
         ? this.selectedFilial.registros
         : [this.selectedFilial];
 
-      const uniqueDates = Array.from(
-        new Set(
-          registros
-            .map((item) => this.getIntegrationIsoFromRecord(item))
-            .filter((iso) => iso)
-        )
-      ).sort();
+      const groupedByDate = new Map();
 
-      return uniqueDates.map((iso) => ({
-        value: iso,
-        label: this.formatDateForDisplay(iso),
-      }));
+      registros.forEach((item) => {
+        const iso = this.getIntegrationIsoFromRecord(item);
+        if (!iso) return;
+
+        const status = String(item.status || item.Status || "").toLowerCase();
+        const hasError = status === "erro";
+
+        if (!groupedByDate.has(iso)) {
+          groupedByDate.set(iso, { hasError: false });
+        }
+
+        if (hasError) {
+          groupedByDate.get(iso).hasError = true;
+        }
+      });
+
+      return Array.from(groupedByDate.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([iso, meta]) => ({
+          value: iso,
+          label: this.formatDateForDisplay(iso),
+          hasError: meta.hasError,
+        }));
     },
 
     selectedModalRecord() {
@@ -475,26 +511,59 @@ export default {
     }
   },
   methods: {
-    buscarDados() {
+    async buscarDados() {
       if (!this.dataInicial || !this.dataFinal) {
         return;
       }
-      this.loading = true;
-      setTimeout(() => {
-        const start = this.parseDateInput(this.dataInicial);
-        const end = this.parseDateInput(this.dataFinal);
 
-        const rows = this.mockDadosOracle().filter((item) => {
-          const itemDate = this.parseDateInput(item.DATAEXEC);
-          return itemDate && itemDate >= start && itemDate <= end;
+      this.loading = true;
+
+      try {
+        const dataInicialApi = this.formatDateForApi(this.dataInicial);
+        const dataFinalApi = this.formatDateForApi(this.dataFinal);
+
+        const response = await axios.get("https://localhost:7169/integracao/buscarlogsdata", {
+          params: {
+            datainicial: dataInicialApi,
+            datafinal: dataFinalApi,
+            tipo: 1,
+            front: "EMBRATEC",
+          },
+          headers: {
+            accept: "text/plain",
+            Authorization: "bearer REDACTED_TOKEN",
+          },
         });
+
+        const payload = typeof response.data === "string"
+          ? (() => {
+              try {
+                return JSON.parse(response.data);
+              } catch (e) {
+                console.error("Resposta da API nao esta em JSON valido:", e);
+                return [];
+              }
+            })()
+          : response.data;
+
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.items)
+              ? payload.items
+              : [];
 
         this.filiais = rows.map((item) => ({
           ...item,
-          codFilial: item.codFilial || item.CODFILIAL,
-          dataExec: item.dataExec || item.DATAEXEC,
-          dataParam: item.dataParam || item.DATAPARAM,
-          log: item.log || item.LOG,
+          codFilial: item.codFilial || item.CODFILIAL || item.CodFilial,
+          dataExec: item.dataExec || item.DATAEXEC || item.DataExec,
+          dataParam: item.dataParam || item.DATAPARAM || item.DataParam,
+          log: item.log || item.LOG || item.Log,
+          status: String(item.status || item.Status || "nao_integrado").toLowerCase(),
+          nomeFilial: item.nomeFilial || item.NomeFilial,
+          DATAEXEC: item.DATAEXEC || item.dataExec || item.DataExec,
+          DATAPARAM: item.DATAPARAM || item.dataParam || item.DataParam,
         }));
 
         let defaultDay = null;
@@ -502,7 +571,7 @@ export default {
         if (availableDays.length) {
           for (const day of availableDays) {
             const hasLog = this.filiais.some((f) => {
-              const itemIso = this.toIsoDateString(this.parseDateInput(f.DATAEXEC));
+              const itemIso = this.toIsoDateString(this.parseDateInput(f.DATAEXEC || f.dataExec || f.DataExec));
               return itemIso === day && (f.log || f.LOG);
             });
             if (hasLog) {
@@ -518,8 +587,20 @@ export default {
         }
 
         this.diaSelecionado = defaultDay;
+      } catch (error) {
+        console.error("Erro ao buscar dados da API:", error);
+        this.filiais = [];
+        this.diaSelecionado = null;
+      } finally {
+        const start = this.parseDateInput(this.dataInicial);
+        const end = this.parseDateInput(this.dataFinal);
+
+        if (!(start instanceof Date) || isNaN(start.getTime()) || !(end instanceof Date) || isNaN(end.getTime())) {
+          this.diaSelecionado = null;
+        }
+
         this.loading = false;
-      }, 400);
+      }
     },
 
     onDiaChange() {
@@ -532,7 +613,7 @@ export default {
     },
 
     getIntegrationIsoFromRecord(record) {
-      return this.toIsoDateString(this.parseDateInput(record && (record.DATAPARAM || record.dataParam)));
+      return this.toIsoDateString(this.parseDateInput(record && (record.DATAPARAM || record.dataParam || record.DataParam)));
     },
 
     statusLabel(status) {
@@ -565,19 +646,37 @@ export default {
       return date.toLocaleDateString("pt-BR");
     },
 
+    formatDateForApi(value) {
+      const date = this.parseDateInput(value);
+      if (!date || isNaN(date.getTime())) return "";
+      const dd = String(date.getDate()).padStart(2, "0");
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const yyyy = String(date.getFullYear());
+      return `${dd}/${mm}/${yyyy}`;
+    },
+
     parseDateInput(value) {
       if (!value) return null;
       const stringValue = String(value);
 
+      if (stringValue.includes("T")) {
+        const isoDate = new Date(stringValue);
+        if (!isNaN(isoDate.getTime())) return isoDate;
+      }
+
       if (stringValue.includes("/")) {
-        const [dd, mm, yy] = stringValue.split("/");
+        const [rawDatePart] = stringValue.split(" ");
+        const [dd, mm, yy] = rawDatePart.split("/");
+        if (!dd || !mm || !yy) return null;
         const year = yy.length === 2 ? `20${yy}` : yy;
         return new Date(Number(year), Number(mm) - 1, Number(dd));
       }
 
       const dashParts = stringValue.split("-");
       if (dashParts.length === 3) {
-        const [year, month, day] = dashParts;
+        const [year, month, dayWithTime] = dashParts;
+        const day = String(dayWithTime).split("T")[0];
+        if (!year || !month || !day) return null;
         return new Date(Number(year), Number(month) - 1, Number(day));
       }
 
@@ -932,11 +1031,18 @@ export default {
 }
 
 .status-above-title {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   width: 100%;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.status-above-title .filial-card-meta {
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .filial-card-text {
@@ -991,6 +1097,9 @@ export default {
   overflow: hidden;
   background: rgba(16, 30, 59, 0.98);
   color: white;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .details-title {
@@ -1027,17 +1136,25 @@ export default {
   margin-top: 4px;
 }
 
+.modal-date-selection {
+  display: inline-flex;
+  align-items: center;
+}
+
 .details-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 24px;
+  gap: 12px;
+  padding: 20px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
 }
 
 .details-grid .full-span {
@@ -1046,29 +1163,30 @@ export default {
 
 .details-grid div {
   background: rgba(255,255,255,0.08);
-  padding: 14px 16px;
-  border-radius: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
 }
 
 .details-label {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: rgba(255,255,255,0.72);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .details-value {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   color: rgba(255,255,255,0.96);
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .log-panel {
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.14);
   border-radius: 16px;
-  padding: 16px;
-  min-height: 220px;
-  max-height: 320px;
+  padding: 12px 14px;
+  flex: 1;
+  min-height: 280px;
+  max-height: none;
   overflow-y: auto;
 }
 
@@ -1082,12 +1200,9 @@ export default {
   white-space: pre-wrap;
   word-break: break-word;
   color: rgba(255,255,255,0.95);
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.45;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-}
-
-.details-actions {
-  padding: 16px 24px 20px;
 }
 
 .last-attempt {
