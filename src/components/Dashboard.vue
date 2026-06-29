@@ -1,118 +1,109 @@
 <template>
-    <!-- App bar com controles à direita -->
-    <v-app-bar app color="primary" dark elevation="4">
+  <v-app-bar app color="primary" dark elevation="4">
+    <v-toolbar-title><h3>Integracoes Embratec</h3></v-toolbar-title>
 
-        <v-toolbar-title><h3>Integrações Embratec</h3></v-toolbar-title>
+    <v-spacer />
 
-        <v-spacer />
-        
-        <!-- Comparação de dias selecionados com quantidade de integrações -->
-        <h2 :class="['controls-meta', comparisonClass]">{{ daysComparisonLabel }}</h2>
-        
-        <v-row class="appbar-controls align-center" no-gutters justify="end">
-        <v-col cols="auto" class="pr-2">
-            <v-menu
-            v-model="menuDataInicial"
-            :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y
-            max-width="320"
-            min-width="240"
-            >
-            <template #activator="{ props }">
-                <v-text-field
-                v-bind="props"
-                readonly
-                :value="displayDataInicial"
-                label="Data inicial"
-                dense
-                outlined
-                :class="['appbar-field', { 'appbar-field--has-value': displayDataInicial, 'v-field--dirty': displayDataInicial }]"
-                placeholder="DD/MM/YYYY"
-                clearable
-                append-inner-icon="mdi-calendar"
-                @click:clear="dataInicial = ''"
-                @click="menuDataInicial = true"
-                />
-            </template>
+    <h2 :class="['controls-meta', comparisonClass]">{{ daysComparisonLabel }}</h2>
 
-            <v-date-picker
-                v-model="dataInicial"
-                :max="dataFinal || undefined"
-                @update:model-value="menuDataInicial = false"
-                color="primary"
-                scrollable
+    <v-row class="appbar-controls align-center" no-gutters justify="end">
+      <v-col cols="auto" class="pr-2">
+        <v-menu
+          v-model="menuDataInicial"
+          :close-on-content-click="false"
+          transition="scale-transition"
+          offset-y
+          max-width="320"
+          min-width="240"
+        >
+          <template #activator="{ props }">
+            <v-text-field
+              v-bind="props"
+              readonly
+              :value="displayDataInicial"
+              label="Data inicial"
+              dense
+              outlined
+              :class="['appbar-field', { 'appbar-field--has-value': displayDataInicial, 'v-field--dirty': displayDataInicial }]"
+              placeholder="DD/MM/YYYY"
+              clearable
+              append-inner-icon="mdi-calendar"
+              @click:clear="dataInicial = ''"
+              @click="menuDataInicial = true"
             />
-            </v-menu>
-        </v-col>
+          </template>
 
-        <v-col cols="auto" class="px-2">
-            <v-menu
-            v-model="menuDataFinal"
-            :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y
-            max-width="320"
-            min-width="240"
-            >
-            <template #activator="{ props }">
-                <v-text-field
-                v-bind="props"
-                readonly
-                :value="displayDataFinal"
-                label="Data final"
-                dense
-                outlined
-                :class="['appbar-field', { 'appbar-field--has-value': displayDataFinal, 'v-field--dirty': displayDataFinal }]"
-                placeholder="DD/MM/YYYY"
-                clearable
-                append-inner-icon="mdi-calendar"
-                @click:clear="dataFinal = ''"
-                @click="menuDataFinal = true"
-                />
-            </template>
+          <v-date-picker
+            v-model="dataInicial"
+            :max="dataFinal || undefined"
+            @update:model-value="menuDataInicial = false"
+            color="primary"
+            scrollable
+          />
+        </v-menu>
+      </v-col>
 
-            <v-date-picker
-                v-model="dataFinal"
-                :min="dataInicial || undefined"
-                @update:model-value="menuDataFinal = false"
-                color="primary"
-                scrollable
+      <v-col cols="auto" class="px-2">
+        <v-menu
+          v-model="menuDataFinal"
+          :close-on-content-click="false"
+          transition="scale-transition"
+          offset-y
+          max-width="320"
+          min-width="240"
+        >
+          <template #activator="{ props }">
+            <v-text-field
+              v-bind="props"
+              readonly
+              :value="displayDataFinal"
+              label="Data final"
+              dense
+              outlined
+              :class="['appbar-field', { 'appbar-field--has-value': displayDataFinal, 'v-field--dirty': displayDataFinal }]"
+              placeholder="DD/MM/YYYY"
+              clearable
+              append-inner-icon="mdi-calendar"
+              @click:clear="dataFinal = ''"
+              @click="menuDataFinal = true"
             />
-            </v-menu>
-        </v-col>
+          </template>
 
-        <v-col cols="auto" class="pl-2">
-            <v-btn
-            small
-            class="buscar-btn-white"
-            @click="buscarDados"
-            :disabled="loading || !dataInicial || !dataFinal"
-            >
-            <span class="buscar-label">Buscar</span>
-            </v-btn>
-        </v-col>
-        </v-row>
+          <v-date-picker
+            v-model="dataFinal"
+            :min="dataInicial || undefined"
+            @update:model-value="menuDataFinal = false"
+            color="primary"
+            scrollable
+          />
+        </v-menu>
+      </v-col>
 
-    </v-app-bar>
+      <v-col cols="auto" class="pl-2">
+        <v-btn
+          small
+          class="buscar-btn-white"
+          @click="buscarDados"
+          :disabled="loading || !dataInicial || !dataFinal"
+        >
+          <span class="buscar-label">Buscar</span>
+        </v-btn>
+      </v-col>
+    </v-row>
+  </v-app-bar>
+
   <v-container fluid class="pa-0">
-
-    <!-- Main -->
     <v-main class="main-content">
       <v-container fluid class="mt-6">
-
-        <!-- Quadro de filtros -->
         <v-row justify="center" class="mt-3">
           <v-col cols="12" md="10" lg="10">
             <v-card class="filters-card pa-3" elevation="6" tile>
               <div class="controls-header mb-2">
-                <h3 class="controls-subtitle">Filtros Rápidos</h3>
-                <div class="panel-subtitle">Selecione um dia para ver o status das integrações.</div>
+                <h3 class="controls-subtitle">Filtros Rapidos</h3>
+                <div class="panel-subtitle">Selecione um dia para ver o status das integracoes.</div>
               </div>
 
-              <!-- Busca, select e filtros na mesma linha -->
               <v-row align="center" no-gutters>
-
                 <v-col cols="12" sm="3" class="px-2">
                   <v-select
                     v-model="diaSelecionado"
@@ -129,7 +120,6 @@
                   />
                 </v-col>
 
-
                 <v-col cols="12" sm="4" class="pr-2">
                   <v-text-field
                     v-model="searchQuery"
@@ -141,11 +131,10 @@
                   />
                 </v-col>
 
-                
                 <v-col cols="12" sm="5" class="pl-2 d-flex justify-end filters-row">
                   <v-btn small :class="['quick-filter', { active: quickFilter === 'all' }]" text @click="setQuickFilter('all')">Todos</v-btn>
                   <v-btn small :class="['quick-filter', { active: quickFilter === 'erro' }]" text @click="setQuickFilter('erro')">Erros</v-btn>
-                  <v-btn small :class="['quick-filter', { active: quickFilter === 'nao_integrado' }]" text @click="setQuickFilter('nao_integrado')">Não integrados</v-btn>
+                  <v-btn small :class="['quick-filter', { active: quickFilter === 'nao_integrado' }]" text @click="setQuickFilter('nao_integrado')">Nao integrados</v-btn>
                   <v-btn small :class="['quick-filter', { active: quickFilter === 'ok' }]" text @click="setQuickFilter('ok')">OK</v-btn>
                   <v-btn small text class="clear-btn" @click="clearFilters">Limpar</v-btn>
                 </v-col>
@@ -154,24 +143,29 @@
           </v-col>
         </v-row>
 
-        <!-- Painel de cards -->
         <v-row justify="center" class="mt-5">
           <v-col cols="12" md="10">
             <v-sheet class="panel-sheet pa-6" elevation="10">
               <div class="panel-header">
-                <div class="panel-title">Integrações</div>
+                <div class="panel-title">Integracoes</div>
               </div>
 
-              <!-- skeletons -->
               <v-row v-if="loading" class="mb-4">
-                <v-col cols="12" sm="6" md="4" lg="3" v-for="n in 4" :key="'sk'+n">
+                <v-col cols="12" sm="6" md="4" lg="3" v-for="n in 4" :key="'sk' + n">
                   <v-skeleton-loader type="card" class="ma-2" />
                 </v-col>
               </v-row>
 
-              <!-- cards -->
               <v-row v-else class="cards-row no-gutters">
-                <v-col v-for="filial in filteredAndSorted" :key="filial.codFilial" cols="12" sm="6" md="4" lg="3" class="card-col">
+                <v-col
+                  v-for="filial in filteredAndSorted"
+                  :key="`${filial.codFilial}-${filial.DATAEXEC || filial.dataExec}`"
+                  cols="12"
+                  sm="6"
+                  md="4"
+                  lg="3"
+                  class="card-col"
+                >
                   <v-card
                     class="filial-card"
                     :style="{ backgroundColor: getHexColor(filial.status) }"
@@ -179,39 +173,40 @@
                     elevation="6"
                     @click="showDetails(filial)"
                   >
+                    <v-badge
+                      v-if="filial.errorsCount && filial.errorsCount > 0"
+                      :content="filial.errorsCount"
+                      color="red"
+                      class="error-badge"
+                    >
+                      <v-icon small>mdi-bug</v-icon>
+                    </v-badge>
 
                     <v-card-title class="filial-card-title">
-                        <v-chip small class="last-attempt" outlined>
-                           {{ filial.nomeFilial }}
-                        </v-chip>
+                      <v-chip small class="last-attempt" outlined>
+                        {{ filial.nomeFilial }}
+                      </v-chip>
                     </v-card-title>
 
                     <v-card-subtitle class="filial-card-subtitle status-above-title">
-
-                       <div class="filial-card-meta">
-                            <v-chip small class="last-attempt" outlined>
-                                Código Filial: {{ filial.codFilial }}
-                            </v-chip>
-                        </div>
-                       <div class="filial-card-meta">
-                            <v-badge v-if="filial.errorsCount && filial.errorsCount > 0" :content="filial.errorsCount" color="red" class="error-badge">
-                            <v-icon small>mdi-bug</v-icon>
-                            </v-badge>
-                            <v-chip small class="last-attempt" outlined>
-                                Data Execução: {{ filial.DATAEXEC || filial.dataExec }}
-                            </v-chip>
-                        </div>
+                      <div class="filial-card-meta">
+                        <v-chip small class="last-attempt" outlined>
+                          Codigo Filial: {{ filial.codFilial }}
+                        </v-chip>
+                      </div>
+                      <div class="filial-card-meta">
+                        <v-chip small class="last-attempt" outlined>
+                          Data Execucao: {{ filial.DATAEXEC || filial.dataExec }}
+                        </v-chip>
+                      </div>
                     </v-card-subtitle>
 
                     <v-card-text class="filial-card-text">
-                        <div class="filial-card-meta">
-                            <v-chip small class="last-attempt" outlined>
-                                Data Integração: {{ filial.DATAPARAM || filial.dataParam }}
-                            </v-chip>
-                        </div>
+                      <div class="filial-card-meta">
                         <v-chip small class="last-attempt" outlined>
-                            Status: {{ filial.status }}
+                          Dias de Integracao: {{ filial.integrationDaysCount }}
                         </v-chip>
+                      </div>
                     </v-card-text>
                   </v-card>
                 </v-col>
@@ -228,20 +223,18 @@
       </v-container>
     </v-main>
 
-    <!-- Rodapé -->
     <v-footer app padless color="primary" dark>
       <v-col class="text-center white--text py-3">
-        <div>© {{ new Date().getFullYear() }} SFWI — Painel de Integrações Embratec</div>
-        <div class="text-caption">Versão 1.0 • Dev. Jean C. Maestrelli</div>
+        <div>© {{ new Date().getFullYear() }} SFWI - Painel de Integracoes Embratec</div>
+        <div class="text-caption">Versao 1.0 - Dev. Jean C. Maestrelli</div>
       </v-col>
     </v-footer>
 
-    <!-- Modal -->
     <v-dialog v-model="dialog" max-width="720">
       <v-card class="details-card" elevation="12">
         <v-card-title class="details-title">
           <div>
-            <div>Detalhes da Integração</div>
+            <div>Detalhes da Integracao</div>
             <div class="details-subtitle">{{ selectedFilial && selectedFilial.nomeFilial }}</div>
           </div>
           <v-spacer />
@@ -251,33 +244,51 @@
         </v-card-title>
         <v-divider />
         <v-card-text class="details-body">
+          <v-select
+            v-if="modalDateOptions.length"
+            v-model="selectedModalDate"
+            :items="modalDateOptions"
+            item-title="label"
+            item-value="value"
+            label="Data de integracao"
+            dense
+            outlined
+            hide-details
+          />
+
           <div class="details-grid">
             <div class="full-span">
               <div class="details-label">Nome da Filial</div>
               <div class="details-value">{{ selectedFilial && selectedFilial.nomeFilial }}</div>
             </div>
             <div>
-              <div class="details-label">Data Execução</div>
-              <div class="details-value">{{ formatDateForDisplay(selectedFilial && (selectedFilial.DATAEXEC || selectedFilial.dataExec)) || (selectedFilial && (selectedFilial.DATAEXEC || selectedFilial.dataExec)) }}</div>
+              <div class="details-label">Data Execucao</div>
+              <div class="details-value">
+                {{ formatDateForDisplay(selectedModalRecord && (selectedModalRecord.DATAEXEC || selectedModalRecord.dataExec)) || (selectedModalRecord && (selectedModalRecord.DATAEXEC || selectedModalRecord.dataExec)) }}
+              </div>
             </div>
             <div>
-              <div class="details-label">Data Integração</div>
-              <div class="details-value">{{ formatDateForDisplay(selectedFilial && (selectedFilial.DATAPARAM || selectedFilial.dataParam)) || (selectedFilial && (selectedFilial.DATAPARAM || selectedFilial.dataParam)) }}</div>
+              <div class="details-label">Data Integracao</div>
+              <div class="details-value">
+                {{ formatDateForDisplay(selectedModalRecord && (selectedModalRecord.DATAPARAM || selectedModalRecord.dataParam)) || (selectedModalRecord && (selectedModalRecord.DATAPARAM || selectedModalRecord.dataParam)) }}
+              </div>
             </div>
             <div>
-              <div class="details-label">Código Filial</div>
-              <div class="details-value">{{ selectedFilial && selectedFilial.codFilial }}</div>
+              <div class="details-label">Codigo Filial</div>
+              <div class="details-value">
+                {{ (selectedModalRecord && (selectedModalRecord.codFilial || selectedModalRecord.CODFILIAL)) || (selectedFilial && selectedFilial.codFilial) }}
+              </div>
             </div>
             <div>
               <div class="details-label">Status</div>
-              <div class="details-value">{{ statusLabel(selectedFilial && selectedFilial.status) }}</div>
+              <div class="details-value">{{ statusLabel(selectedModalRecord && selectedModalRecord.status) }}</div>
             </div>
           </div>
 
           <div class="log-panel">
-            <div class="log-panel-header">Log de execução</div>
+            <div class="log-panel-header">Log de execucao</div>
             <div class="log-content">
-              {{ (selectedFilial && (selectedFilial.log || selectedFilial.LOG)) || 'Sem log disponível' }}
+              {{ (selectedModalRecord && (selectedModalRecord.log || selectedModalRecord.LOG)) || 'Sem log disponivel' }}
             </div>
           </div>
         </v-card-text>
@@ -303,6 +314,7 @@ export default {
       filiais: [],
       dialog: false,
       selectedFilial: null,
+      selectedModalDate: null,
       loading: false,
       searchQuery: "",
       quickFilter: "all"
@@ -312,11 +324,52 @@ export default {
     filteredAndSorted() {
       if (!this.diaSelecionado) return [];
 
-      let list = this.filiais.slice();
+      const grouped = new Map();
 
-      list = list.filter((f) => {
+      this.filiais.forEach((f) => {
         const itemIso = this.toIsoDateString(this.parseDateInput(f.DATAEXEC));
-        return itemIso === this.diaSelecionado;
+        if (itemIso !== this.diaSelecionado) return;
+
+        const codFilial = f.codFilial || f.CODFILIAL;
+        const executionDate = f.DATAEXEC || f.dataExec;
+        const key = `${itemIso}-${codFilial}`;
+
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            ...f,
+            codFilial,
+            dataExec: f.dataExec || f.DATAEXEC,
+            dataParam: f.dataParam || f.DATAPARAM,
+            registros: [],
+            integrationDaysCount: 0,
+            errorsCount: 0,
+            status: "nao_integrado",
+            DATAEXEC: executionDate,
+          });
+        }
+
+        grouped.get(key).registros.push(f);
+      });
+
+      let list = Array.from(grouped.values()).map((group) => {
+        const statuses = group.registros.map((item) => item.status);
+        const hasErro = statuses.includes("erro");
+        const hasNaoIntegrado = statuses.includes("nao_integrado");
+        const hasOk = statuses.includes("ok");
+
+        const integratedDays = new Set(
+          group.registros
+            .filter((item) => item.status !== "nao_integrado")
+            .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAPARAM || item.dataParam)))
+            .filter((iso) => iso)
+        );
+
+        return {
+          ...group,
+          integrationDaysCount: integratedDays.size,
+          errorsCount: group.registros.filter((item) => item.status === "erro").length,
+          status: hasErro ? "erro" : hasNaoIntegrado ? "nao_integrado" : hasOk ? "ok" : group.status,
+        };
       });
 
       if (this.quickFilter !== "all") {
@@ -325,9 +378,7 @@ export default {
 
       if (this.searchQuery && this.searchQuery.trim() !== "") {
         const q = this.searchQuery.trim().toLowerCase();
-        list = list.filter((f) =>
-          f.nomeFilial.toLowerCase().includes(q)
-        );
+        list = list.filter((f) => f.nomeFilial.toLowerCase().includes(q));
       }
 
       return list.sort((a, b) => a.nomeFilial.localeCompare(b.nomeFilial));
@@ -342,7 +393,6 @@ export default {
     },
 
     diasDisponiveis() {
-      // If a date range is selected, return every day in that range
       const start = this.parseDateInput(this.dataInicial);
       const end = this.parseDateInput(this.dataFinal);
       if (start instanceof Date && !isNaN(start.getTime()) && end instanceof Date && !isNaN(end.getTime())) {
@@ -350,7 +400,6 @@ export default {
         return days.map((iso) => ({ label: this.formatDateForDisplay(iso), value: iso }));
       }
 
-      // Fallback: return only the days that actually have integrations loaded
       const availableDates = Array.from(
         new Set(
           this.filiais
@@ -363,7 +412,6 @@ export default {
     },
 
     integratedDaysCount() {
-      // Count unique integration dates — if a date range is selected, count only within that range
       const start = this.parseDateInput(this.dataInicial);
       const end = this.parseDateInput(this.dataFinal);
       const isRange = start instanceof Date && !isNaN(start.getTime()) && end instanceof Date && !isNaN(end.getTime());
@@ -388,6 +436,42 @@ export default {
 
     daysComparisonLabel() {
       return `${this.diasDisponiveis.length} dias no range • ${this.integratedDaysCount} dias integrados`;
+    },
+
+    modalDateOptions() {
+      if (!this.selectedFilial) return [];
+
+      const registros = Array.isArray(this.selectedFilial.registros) && this.selectedFilial.registros.length
+        ? this.selectedFilial.registros
+        : [this.selectedFilial];
+
+      const uniqueDates = Array.from(
+        new Set(
+          registros
+            .map((item) => this.getIntegrationIsoFromRecord(item))
+            .filter((iso) => iso)
+        )
+      ).sort();
+
+      return uniqueDates.map((iso) => ({
+        value: iso,
+        label: this.formatDateForDisplay(iso),
+      }));
+    },
+
+    selectedModalRecord() {
+      if (!this.selectedFilial) return null;
+
+      const registros = Array.isArray(this.selectedFilial.registros) && this.selectedFilial.registros.length
+        ? this.selectedFilial.registros
+        : [this.selectedFilial];
+
+      if (this.selectedModalDate) {
+        const match = registros.find((item) => this.getIntegrationIsoFromRecord(item) === this.selectedModalDate);
+        if (match) return match;
+      }
+
+      return registros[0] || null;
     }
   },
   methods: {
@@ -408,17 +492,11 @@ export default {
         this.filiais = rows.map((item) => ({
           ...item,
           codFilial: item.codFilial || item.CODFILIAL,
+          dataExec: item.dataExec || item.DATAEXEC,
+          dataParam: item.dataParam || item.DATAPARAM,
           log: item.log || item.LOG,
         }));
-        const availableDates = Array.from(
-          new Set(this.filiais
-            .map((item) => this.toIsoDateString(this.parseDateInput(item.DATAEXEC)))
-            .filter((iso) => iso)
-          )
-        ).sort();
 
-        // Select the first day in `diasDisponiveis` that has at least one filial with a log.
-        // If none match, default to the `dataInicial` (ISO) when available, otherwise the first available day.
         let defaultDay = null;
         const availableDays = this.diasDisponiveis.map((d) => d.value);
         if (availableDays.length) {
@@ -440,24 +518,27 @@ export default {
         }
 
         this.diaSelecionado = defaultDay;
-
         this.loading = false;
       }, 400);
     },
 
     onDiaChange() {
-      // a seleção do dia atualiza automaticamente os cartões
     },
 
     showDetails(filial) {
       this.selectedFilial = filial;
+      this.selectedModalDate = this.modalDateOptions.length ? this.modalDateOptions[0].value : null;
       this.dialog = true;
     },
 
+    getIntegrationIsoFromRecord(record) {
+      return this.toIsoDateString(this.parseDateInput(record && (record.DATAPARAM || record.dataParam)));
+    },
+
     statusLabel(status) {
-      if (status === "ok") return "Integração OK";
-      if (status === "erro") return "Erro na integração";
-      return "Não integrado";
+      if (status === "ok") return "Integracao OK";
+      if (status === "erro") return "Erro na integracao";
+      return "Nao integrado";
     },
 
     getHexColor(status) {
@@ -475,22 +556,6 @@ export default {
       this.quickFilter = "all";
       this.diaSelecionado = null;
       this.filiais = [];
-    },
-
-    highlight(text) {
-      if (!this.searchQuery) return this.escapeHtml(text);
-      const q = this.searchQuery.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
-      const re = new RegExp(`(${q})`, "ig");
-      return this.escapeHtml(text).replace(re, '<span class="hl">$1</span>');
-    },
-
-    escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/\"/g, "&quot;")
-        .replace(/'/g, "&#039;");
     },
 
     formatDateForDisplay(value) {
@@ -557,7 +622,43 @@ export default {
           RECMODIFIEDBY: "INTEGRADOR",
           RECMODIFIEDON: "24/06/26",
           ERRO: 1,
+          status: "ok",
+          nomeFilial: "Curitiba",
+        },
+        {
+          ID: 57181,
+          CODCOLIGADA: 20,
+          CODFILIAL: 184,
+          TIPO: 1,
+          FRONT: "EMBRATEC",
+          DATAEXEC: "24/06/26",
+          LOG: "Erro ao gerar token!",
+          DATAPARAM: "22/06/26",
+          DATAPARAM2: "22/06/26",
+          RECCREATEDBY: "INTEGRADOR",
+          RECCREATEDON: "24/06/26",
+          RECMODIFIEDBY: "INTEGRADOR",
+          RECMODIFIEDON: "24/06/26",
+          ERRO: 1,
           status: "erro",
+          nomeFilial: "Curitiba",
+        },
+        {
+          ID: 57182,
+          CODCOLIGADA: 20,
+          CODFILIAL: 184,
+          TIPO: 1,
+          FRONT: "EMBRATEC",
+          DATAEXEC: "24/06/26",
+          LOG: "Erro ao gerar token!",
+          DATAPARAM: "23/06/26",
+          DATAPARAM2: "23/06/26",
+          RECCREATEDBY: "INTEGRADOR",
+          RECCREATEDON: "24/06/26",
+          RECMODIFIEDBY: "INTEGRADOR",
+          RECMODIFIEDON: "24/06/26",
+          ERRO: 1,
+          status: "ok",
           nomeFilial: "Curitiba",
         },
         {
@@ -567,7 +668,7 @@ export default {
           TIPO: 1,
           FRONT: "EMBRATEC",
           DATAEXEC: "24/06/26",
-          LOG: "Integração concluída com sucesso",
+          LOG: "Integracao concluida com sucesso",
           DATAPARAM: "21/06/26",
           DATAPARAM2: "21/06/26",
           RECCREATEDBY: "INTEGRADOR",
@@ -576,7 +677,7 @@ export default {
           RECMODIFIEDON: "24/06/26",
           ERRO: 0,
           status: "ok",
-          nomeFilial: "São Paulo",
+          nomeFilial: "Sao Paulo",
         },
         {
           ID: 57180,
@@ -584,8 +685,8 @@ export default {
           CODFILIAL: 92,
           TIPO: 1,
           FRONT: "EMBRATEC",
-          DATAEXEC: "23/06/26",
-          LOG: "Filial não integrou",
+          DATAEXEC: "24/06/26",
+          LOG: "Filial nao integrou",
           DATAPARAM: "21/06/26",
           DATAPARAM2: "21/06/26",
           RECCREATEDBY: "INTEGRADOR",
@@ -602,8 +703,8 @@ export default {
           CODFILIAL: 300,
           TIPO: 1,
           FRONT: "EMBRATEC",
-          DATAEXEC: "23/06/26",
-          LOG: "Integração concluída com sucesso",
+          DATAEXEC: "24/06/26",
+          LOG: "Integracao concluida com sucesso",
           DATAPARAM: "21/06/26",
           DATAPARAM2: "21/06/26",
           RECCREATEDBY: "INTEGRADOR",
@@ -621,19 +722,14 @@ export default {
 </script>
 
 <style scoped>
-/* garante que main ocupe a área entre header e footer */
-/* main-content ocupa a tela até 50px acima do footer */
 .main-content {
-  /* altura mínima: altura da viewport menos 50px (espaço acima do footer) */
   min-height: calc(100vh - 50px);
   display: flex;
   flex-direction: column;
-  /* garante que o conteúdo interno não fique colado no final */
   padding-bottom: 50px;
   box-sizing: border-box;
 }
 
-/* App bar controls */
 .appbar-controls {
   align-items: center;
   gap: 12px;
@@ -689,13 +785,13 @@ export default {
 }
 
 .controls-meta {
-  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.95);
+  margin-top: 4px;
+  margin-bottom: 0;
 }
 
-/* estilos de campos de data e botão de busca removidos */
-
-/* controles */
-.controls-card,
 .filters-card {
   width: 100%;
   border-radius: 10px;
@@ -717,18 +813,11 @@ export default {
   gap: 2px;
 }
 
-.controls-title {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: rgba(0,0,0,0.87);
-}
-
 .controls-subtitle {
   font-size: 0.78rem;
   color: rgba(0,0,0,0.6);
 }
 
-/* quick filters */
 .quick-filter {
   color: rgba(0,0,0,0.6);
   text-transform: none;
@@ -736,24 +825,18 @@ export default {
   border-radius: 6px;
   font-size: 0.85rem;
 }
+
 .quick-filter.active {
   color: #1e88e5;
   font-weight: 600;
   background: rgba(30,136,229,0.06);
 }
 
-.controls-meta {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.95);
-  margin-top: 4px;
-  margin-bottom: 0;
-}
-
 .cards-row {
   margin-left: -8px;
   margin-right: -8px;
 }
+
 .card-col {
   padding-left: 8px;
   padding-right: 8px;
@@ -768,43 +851,33 @@ export default {
   font-weight: 700;
 }
 
-/* espaço entre botões de filtro e alinhamento à direita */
 .filters-row {
-  gap: 5px; /* 5px entre botões */
+  gap: 5px;
 }
-.filter-btn-col {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 2px;
-  margin-right: 2px;
-}
-/* header interno do painel */
+
 .panel-header {
   margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
   text-align: left;
 }
+
 .panel-title {
   font-weight: 600;
   font-size: 1.05rem;
   color: rgba(0,0,0,0.6);
-  text-align: left;
-  width: 100%;
 }
+
 .panel-subtitle {
   font-size: 0.82rem;
   color: rgba(0,0,0,0.6);
-  text-align: left;
-  width: 100%;
 }
 
-/* cards internos com contraste */
 .filial-card {
   cursor: pointer;
+  position: relative;
+  overflow: visible;
   border-radius: 18px;
   min-height: 230px;
   max-width: 350px;
@@ -817,17 +890,18 @@ export default {
   transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
   box-shadow: 0 6px 20px rgba(0,0,0,0.08);
 }
+
 .filial-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 10px 24px rgba(0,0,0,0.12);
 }
+
 .filial-card-title {
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: 600;
   font-size: 1.25rem;
-  letter-spacing: 0.01em;
   text-align: center;
   margin-top: 10px;
   margin-bottom: 10px;
@@ -835,15 +909,14 @@ export default {
   width: 100%;
   color: white;
 }
+
 .filial-card .last-attempt {
   width: 100%;
   max-width: 100%;
   justify-content: center;
   text-align: center;
 }
-.filial-card-title .last-attempt {
-  font-size: 1.25rem;
-}
+
 .filial-card-subtitle {
   width: 100%;
   margin: 0;
@@ -857,6 +930,7 @@ export default {
   font-weight: 600;
   color: white;
 }
+
 .status-above-title {
   flex-direction: row;
   align-items: center;
@@ -864,6 +938,7 @@ export default {
   width: 100%;
   margin-bottom: 10px;
 }
+
 .filial-card-text {
   width: 100%;
   margin: 0;
@@ -874,6 +949,7 @@ export default {
   gap: 10px;
   margin-top: 14px;
 }
+
 .filial-card-meta {
   margin-top: 10px;
   margin-bottom: 10px;
@@ -882,16 +958,41 @@ export default {
   justify-content: flex-start;
   gap: 12px;
 }
+
 .filial-card-text,
 .filial-card-text * {
   color: white;
 }
+
+.error-badge {
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  z-index: 5;
+}
+
+.error-badge :deep(.v-badge__wrapper) {
+  display: block;
+}
+
+.error-badge :deep(.v-badge__badge) {
+  background-color: #c62828;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+}
+
+.error-badge :deep(.v-icon) {
+  color: goldenrod;
+}
+
 .details-card {
   border-radius: 22px;
   overflow: hidden;
   background: rgba(16, 30, 59, 0.98);
   color: white;
 }
+
 .details-title {
   display: flex;
   align-items: center;
@@ -902,22 +1003,7 @@ export default {
   color: #ffffff;
   gap: 12px;
 }
-.details-title .v-btn {
-  min-width: 32px;
-  min-height: 32px;
-  width: 32px;
-  height: 32px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.08);
-  color: rgba(255,255,255,0.95);
-}
-.details-title .v-btn:hover {
-  background: rgba(255,255,255,0.16);
-}
-.details-title .v-icon {
-  font-size: 1rem;
-  color: #ffffff !important;
-}
+
 .details-close-btn {
   min-width: 32px;
   min-height: 32px;
@@ -926,46 +1012,56 @@ export default {
   border-radius: 12px;
   background: rgba(255,255,255,0.08);
 }
+
 .details-close-btn:hover {
   background: rgba(255,255,255,0.16);
 }
+
 .details-close-icon {
   color: #ffffff !important;
 }
+
 .details-subtitle {
   font-size: 0.95rem;
   opacity: 0.82;
   margin-top: 4px;
 }
+
 .details-body {
   display: flex;
   flex-direction: column;
   gap: 18px;
   padding: 24px;
 }
+
 .details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
+
 .details-grid .full-span {
   grid-column: 1 / -1;
 }
+
 .details-grid div {
   background: rgba(255,255,255,0.08);
   padding: 14px 16px;
   border-radius: 14px;
 }
+
 .details-label {
   font-size: 0.78rem;
   color: rgba(255,255,255,0.72);
   margin-bottom: 4px;
 }
+
 .details-value {
   font-size: 0.95rem;
   color: rgba(255,255,255,0.96);
   line-height: 1.4;
 }
+
 .log-panel {
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.14);
@@ -975,11 +1071,13 @@ export default {
   max-height: 320px;
   overflow-y: auto;
 }
+
 .log-panel-header {
   font-weight: 700;
   margin-bottom: 12px;
   color: #ffffff;
 }
+
 .log-content {
   white-space: pre-wrap;
   word-break: break-word;
@@ -987,68 +1085,28 @@ export default {
   line-height: 1.6;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
+
 .details-actions {
   padding: 16px 24px 20px;
 }
-.error-badge .v-badge__badge {
-  background-color: rgba(255,255,255,0.18);
-  color: white;
-  font-weight: 600;
-}
-.status-chip,
+
 .last-attempt {
   background: rgba(255,255,255,0.14);
   color: white;
   border-color: rgba(255,255,255,0.25);
 }
 
-/* botão alinhado com select (menor) */
-.control-button {
-  height: 36px;
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-}
-
-/* chips e badges */
-.status-chip {
-  background: rgba(255,255,255,0.08);
-  color: white;
-  font-size: 0.75rem;
-}
-.last-attempt {
-  background: rgba(255,255,255,0.08);
-  color: white;
-  font-size: 0.75rem;
-}
-
-/* highlight da busca */
-.hl {
-  background: rgba(255,235,59,0.6);
-  color: rgba(0,0,0,0.9);
-  padding: 0 2px;
-  border-radius: 2px;
-  font-weight: 600;
-}
-
-/* botão Limpar estilo discreto */
 .clear-btn {
   color: rgba(0,0,0,0.6);
   padding: 4px 8px;
   font-size: 0.85rem;
 }
 
-/* footer styling */
 .v-footer {
   border-top: 1px solid rgba(255,255,255,0.06);
 }
 
-/* ajuste responsivo */
 @media (max-width: 960px) {
-  /* ajustes responsivos para campos de data removidos */
-  .controls-card,
   .filters-card { padding: 10px; }
   .panel-sheet { padding: 14px; }
   .quick-filter { margin-left: 4px; margin-right: 4px; padding: 4px 6px; }
