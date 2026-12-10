@@ -531,7 +531,7 @@ export default {
           },
           headers: {
             accept: "text/plain",
-            Authorization: "bearer REDACTED_TOKEN",
+            Authorization: `Bearer ${import.meta.env.VITE_API_TOKEN || ''}`,
           },
         });
 
